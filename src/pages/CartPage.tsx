@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useCallback, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useCartStore } from '@/store/cartStore'
 import { useLanguage } from '@/i18n/LanguageContext'
@@ -9,18 +9,28 @@ import { WhatsAppCheckoutModal } from '@/components/WhatsAppCheckoutModal'
 
 export function CartPage() {
   const { lang, t } = useLanguage()
-  const items = useCartStore((s) => s.items.filter((i) => i?.product?.id))
+  const rawItems = useCartStore((s) => s.items)
   const setQuantity = useCartStore((s) => s.setQuantity)
   const removeItem = useCartStore((s) => s.removeItem)
-  const subtotal = useCartStore((s) => {
-    try {
-      return s.subtotal()
-    } catch {
-      return 0
-    }
-  })
   const { settings } = useContactSettings()
   const [checkoutOpen, setCheckoutOpen] = useState(false)
+  const closeCheckout = useCallback(() => setCheckoutOpen(false), [])
+
+  const items = useMemo(
+    () => rawItems.filter((i) => Boolean(i?.product?.id)),
+    [rawItems],
+  )
+
+  const subtotal = useMemo(() => {
+    const minor = items.reduce((sum, i) => {
+      try {
+        return sum + lineTotalMinor(i.product.price, i.quantity)
+      } catch {
+        return sum
+      }
+    }, 0)
+    return fromMinor(minor)
+  }, [items])
 
   if (items.length === 0) {
     return (
@@ -158,7 +168,7 @@ export function CartPage() {
 
       <WhatsAppCheckoutModal
         open={checkoutOpen}
-        onClose={() => setCheckoutOpen(false)}
+        onClose={closeCheckout}
         settings={settings}
       />
     </div>

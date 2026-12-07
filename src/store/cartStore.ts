@@ -35,6 +35,8 @@ function sanitizeItems(items: unknown): CartItem[] {
     }))
 }
 
+const cartStorage = createSafeStorage()
+
 export const useCartStore = create<CartState>()(
   persist(
     (set, get) => ({
@@ -60,16 +62,20 @@ export const useCartStore = create<CartState>()(
         set((state) => ({ items: state.items.filter((i) => i.product.id !== productId) }))
       },
       setQuantity: (productId, quantity) => {
-        const q = Math.floor(quantity)
-        if (q <= 0) {
+        const q = Math.floor(Number(quantity))
+        if (!Number.isFinite(q) || q <= 0) {
           get().removeItem(productId)
           return
         }
-        set((state) => ({
-          items: state.items.map((i) =>
-            i.product.id === productId ? { ...i, quantity: q } : i,
-          ),
-        }))
+        set((state) => {
+          const current = state.items.find((i) => i.product.id === productId)
+          if (!current || current.quantity === q) return state
+          return {
+            items: state.items.map((i) =>
+              i.product.id === productId ? { ...i, quantity: q } : i,
+            ),
+          }
+        })
       },
       clear: () => set({ items: [] }),
       itemCount: () => get().items.reduce((sum, i) => sum + i.quantity, 0),
@@ -85,7 +91,7 @@ export const useCartStore = create<CartState>()(
     }),
     {
       name: 'cottonix-cart',
-      storage: createJSONStorage(() => createSafeStorage()),
+      storage: createJSONStorage(() => cartStorage),
       partialize: (state) => ({ items: state.items }),
       merge: (persisted, current) => {
         const incoming = persisted as { items?: unknown } | null
