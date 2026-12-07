@@ -8,6 +8,7 @@ import {
   type ReactNode,
 } from 'react'
 import type { ThemeMode } from '@/types'
+import { safeGetItem, safeSetItem } from '@/lib/safeStorage'
 
 interface ThemeContextValue {
   theme: ThemeMode
@@ -19,15 +20,17 @@ interface ThemeContextValue {
 const ThemeContext = createContext<ThemeContextValue | null>(null)
 const STORAGE_KEY = 'cottonix-theme'
 
+function readInitialTheme(): ThemeMode {
+  const saved = safeGetItem(STORAGE_KEY)
+  return saved === 'light' ? 'light' : 'dark'
+}
+
 export function ThemeProvider({ children }: { children: ReactNode }) {
-  const [theme, setThemeState] = useState<ThemeMode>(() => {
-    const saved = localStorage.getItem(STORAGE_KEY) as ThemeMode | null
-    return saved === 'light' ? 'light' : 'dark'
-  })
+  const [theme, setThemeState] = useState<ThemeMode>(readInitialTheme)
 
   const setTheme = useCallback((next: ThemeMode) => {
     setThemeState(next)
-    localStorage.setItem(STORAGE_KEY, next)
+    safeSetItem(STORAGE_KEY, next)
   }, [])
 
   const toggleTheme = useCallback(() => {
@@ -35,11 +38,15 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   }, [theme, setTheme])
 
   useEffect(() => {
-    const root = document.documentElement
-    root.classList.toggle('dark', theme === 'dark')
-    root.classList.toggle('light', theme === 'light')
-    const meta = document.querySelector('meta[name="theme-color"]')
-    if (meta) meta.setAttribute('content', theme === 'dark' ? '#0B0B0C' : '#FAF8F5')
+    try {
+      const root = document.documentElement
+      root.classList.toggle('dark', theme === 'dark')
+      root.classList.toggle('light', theme === 'light')
+      const meta = document.querySelector('meta[name="theme-color"]')
+      if (meta) meta.setAttribute('content', theme === 'dark' ? '#0B0B0C' : '#FAF8F5')
+    } catch {
+      /* ignore DOM access issues */
+    }
   }, [theme])
 
   const value = useMemo(

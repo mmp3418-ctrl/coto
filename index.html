@@ -23,9 +23,31 @@
       rel="stylesheet"
     />
     <title>كوتونيكس | Cottonix — Premium Tissue</title>
+    <style>
+      html,
+      body {
+        margin: 0;
+        min-height: 100%;
+        background: #0b0b0c;
+        color: #faf8f5;
+      }
+      #root {
+        min-height: 100dvh;
+      }
+      #boot-fallback {
+        min-height: 100dvh;
+        display: grid;
+        place-items: center;
+        font-family: Cairo, Tajawal, system-ui, sans-serif;
+        letter-spacing: 0.04em;
+        color: #d4af37;
+      }
+    </style>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <div id="boot-fallback" aria-hidden="true">كوتونيكس</div>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

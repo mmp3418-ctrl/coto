@@ -9,6 +9,7 @@ import {
 } from 'react'
 import { translations, type TranslationTree } from './translations'
 import type { Lang } from '@/types'
+import { safeGetItem, safeSetItem } from '@/lib/safeStorage'
 
 interface LanguageContextValue {
   lang: Lang
@@ -21,15 +22,17 @@ interface LanguageContextValue {
 const LanguageContext = createContext<LanguageContextValue | null>(null)
 const STORAGE_KEY = 'cottonix-lang'
 
+function readInitialLang(): Lang {
+  const saved = safeGetItem(STORAGE_KEY)
+  return saved === 'en' ? 'en' : 'ar'
+}
+
 export function LanguageProvider({ children }: { children: ReactNode }) {
-  const [lang, setLangState] = useState<Lang>(() => {
-    const saved = localStorage.getItem(STORAGE_KEY)
-    return saved === 'en' ? 'en' : 'ar'
-  })
+  const [lang, setLangState] = useState<Lang>(readInitialLang)
 
   const setLang = useCallback((next: Lang) => {
     setLangState(next)
-    localStorage.setItem(STORAGE_KEY, next)
+    safeSetItem(STORAGE_KEY, next)
   }, [])
 
   const toggleLang = useCallback(() => {
@@ -37,13 +40,17 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
   }, [lang, setLang])
 
   const dir: 'rtl' | 'ltr' = lang === 'ar' ? 'rtl' : 'ltr'
-  const t = translations[lang]
+  const t = translations[lang] ?? translations.ar
 
   useEffect(() => {
-    document.documentElement.lang = lang
-    document.documentElement.dir = dir
-    document.body.classList.toggle('lang-en', lang === 'en')
-    document.body.classList.toggle('lang-ar', lang === 'ar')
+    try {
+      document.documentElement.lang = lang
+      document.documentElement.dir = dir
+      document.body.classList.toggle('lang-en', lang === 'en')
+      document.body.classList.toggle('lang-ar', lang === 'ar')
+    } catch {
+      /* ignore */
+    }
   }, [lang, dir])
 
   const value = useMemo<LanguageContextValue>(

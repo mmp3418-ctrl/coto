@@ -1,15 +1,23 @@
 import type { ContactChannel, ContactSettings, Lang } from '@/types'
 
 function asChannels(value?: string | ContactChannel[] | null): ContactChannel[] {
-  if (!value) return []
-  if (Array.isArray(value)) {
-    return value.filter((v) => v && (v.number || v.intl))
+  try {
+    if (!value) return []
+    if (Array.isArray(value)) {
+      return value.filter((v) => v && typeof v === 'object' && (v.number || v.intl))
+    }
+    if (typeof value === 'object') {
+      const maybe = value as ContactChannel
+      return maybe.number || maybe.intl ? [maybe] : []
+    }
+    return String(value)
+      .split(/[,|/؛;\n]+/)
+      .map((v) => v.trim())
+      .filter(Boolean)
+      .map((number) => ({ number }))
+  } catch {
+    return []
   }
-  return String(value)
-    .split(/[,|/؛;\n]+/)
-    .map((v) => v.trim())
-    .filter(Boolean)
-    .map((number) => ({ number }))
 }
 
 export function getOrderWhatsApp(settings?: ContactSettings | null): string {

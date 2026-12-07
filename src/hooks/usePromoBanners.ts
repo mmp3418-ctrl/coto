@@ -18,15 +18,26 @@ export function usePromoBanners(): UsePromoBannersResult {
     setLoading(true)
     setError(null)
     try {
+      if (!supabase) {
+        setBanners([])
+        setError('unavailable')
+        return
+      }
+
       const { data, error: qError } = await supabase
         .from('promo_banners')
         .select('*')
         .order('slot_order', { ascending: true })
 
-      if (qError) throw qError
+      if (qError) {
+        console.error(qError)
+        setError('load_failed')
+        setBanners([])
+        return
+      }
 
-      const rows = ((data ?? []) as PromoBanner[])
-        .filter((b) => b.is_active !== false)
+      const rows = (Array.isArray(data) ? (data as PromoBanner[]) : [])
+        .filter((b) => b && b.id && b.is_active !== false)
         .sort((a, b) => (a.slot_order ?? 99) - (b.slot_order ?? 99))
         .slice(0, 4)
 
@@ -42,14 +53,24 @@ export function usePromoBanners(): UsePromoBannersResult {
 
   useEffect(() => {
     void refresh()
-    const channel = supabase
-      .channel('promo-banners-storefront')
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'promo_banners' }, () => {
-        void refresh()
-      })
-      .subscribe()
+    if (!supabase) return
+
+    let channel: ReturnType<typeof supabase.channel> | null = null
+    try {
+      channel = supabase
+        .channel('promo-banners-storefront')
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'promo_banners' }, () => {
+          void refresh()
+        })
+        .subscribe()
+    } catch (err) {
+      console.error(err)
+    }
+
     return () => {
-      void supabase.removeChannel(channel)
+      if (channel && supabase) {
+        void supabase.removeChannel(channel)
+      }
     }
   }, [refresh])
 

@@ -26,7 +26,16 @@ export function WhatsAppCheckoutModal({ open, onClose, settings }: WhatsAppCheck
   const { lang, t } = useLanguage()
   const items = useCartStore((s) => s.items)
   const clear = useCartStore((s) => s.clear)
-  const subtotal = useCartStore((s) => s.subtotal())
+  const subtotalMinor = useCartStore((s) =>
+    s.items.reduce((sum, i) => {
+      try {
+        return sum + lineTotalMinor(i.product.price, i.quantity)
+      } catch {
+        return sum
+      }
+    }, 0),
+  )
+  const subtotal = fromMinor(subtotalMinor)
   const [form, setForm] = useState<FormState>(empty)
   const [errors, setErrors] = useState<Partial<Record<keyof FormState, string>>>({})
   const [submitting, setSubmitting] = useState(false)

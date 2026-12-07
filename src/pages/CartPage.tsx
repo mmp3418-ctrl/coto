@@ -9,10 +9,16 @@ import { WhatsAppCheckoutModal } from '@/components/WhatsAppCheckoutModal'
 
 export function CartPage() {
   const { lang, t } = useLanguage()
-  const items = useCartStore((s) => s.items)
+  const items = useCartStore((s) => s.items.filter((i) => i?.product?.id))
   const setQuantity = useCartStore((s) => s.setQuantity)
   const removeItem = useCartStore((s) => s.removeItem)
-  const subtotal = useCartStore((s) => s.subtotal())
+  const subtotal = useCartStore((s) => {
+    try {
+      return s.subtotal()
+    } catch {
+      return 0
+    }
+  })
   const { settings } = useContactSettings()
   const [checkoutOpen, setCheckoutOpen] = useState(false)
 

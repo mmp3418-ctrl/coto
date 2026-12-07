@@ -42,14 +42,30 @@ export function useSiteContent(): UseSiteContentResult {
     setLoading(true)
     setError(null)
     try {
+      if (!supabase) {
+        setContent(null)
+        setAbout(null)
+        setHero(null)
+        setError('unavailable')
+        return
+      }
+
       const { data, error: qError } = await supabase
         .from('site_content')
         .select('*')
         .limit(1)
         .maybeSingle()
 
-      if (qError) throw qError
-      const row = (data as SiteContent) ?? null
+      if (qError) {
+        console.error(qError)
+        setError('load_failed')
+        setContent(null)
+        setAbout(null)
+        setHero(null)
+        return
+      }
+
+      const row = (data as SiteContent | null) ?? null
       setContent(row)
 
       if (row) {
@@ -88,14 +104,24 @@ export function useSiteContent(): UseSiteContentResult {
 
   useEffect(() => {
     void refresh()
-    const channel = supabase
-      .channel('site-content-storefront')
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'site_content' }, () => {
-        void refresh()
-      })
-      .subscribe()
+    if (!supabase) return
+
+    let channel: ReturnType<typeof supabase.channel> | null = null
+    try {
+      channel = supabase
+        .channel('site-content-storefront')
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'site_content' }, () => {
+          void refresh()
+        })
+        .subscribe()
+    } catch (err) {
+      console.error(err)
+    }
+
     return () => {
-      void supabase.removeChannel(channel)
+      if (channel && supabase) {
+        void supabase.removeChannel(channel)
+      }
     }
   }, [refresh])
 

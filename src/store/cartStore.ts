@@ -1,7 +1,8 @@
 import { create } from 'zustand'
-import { persist } from 'zustand/middleware'
+import { persist, createJSONStorage } from 'zustand/middleware'
 import type { CartItem, Product } from '@/types'
 import { lineTotalMinor, fromMinor } from '@/lib/money'
+import { createSafeStorage } from '@/lib/safeStorage'
 
 interface CartState {
   items: CartItem[]
@@ -14,12 +15,33 @@ interface CartState {
   subtotal: () => number
 }
 
+function isValidProduct(product: unknown): product is Product {
+  if (!product || typeof product !== 'object') return false
+  const p = product as Product
+  return Boolean(p.id) && (p.name_ar != null || p.name_en != null) && p.price != null
+}
+
+function sanitizeItems(items: unknown): CartItem[] {
+  if (!Array.isArray(items)) return []
+  return items
+    .filter((item): item is CartItem => {
+      if (!item || typeof item !== 'object') return false
+      const row = item as CartItem
+      return isValidProduct(row.product) && Number(row.quantity) > 0
+    })
+    .map((item) => ({
+      product: item.product,
+      quantity: Math.max(1, Math.floor(Number(item.quantity) || 1)),
+    }))
+}
+
 export const useCartStore = create<CartState>()(
   persist(
     (set, get) => ({
       items: [],
       addItem: (product, qty = 1) => {
-        const quantity = Math.max(1, Math.floor(qty))
+        if (!isValidProduct(product)) return
+        const quantity = Math.max(1, Math.floor(qty) || 1)
         set((state) => {
           const existing = state.items.find((i) => i.product.id === product.id)
           if (existing) {
@@ -52,9 +74,26 @@ export const useCartStore = create<CartState>()(
       clear: () => set({ items: [] }),
       itemCount: () => get().items.reduce((sum, i) => sum + i.quantity, 0),
       subtotalMinor: () =>
-        get().items.reduce((sum, i) => sum + lineTotalMinor(i.product.price, i.quantity), 0),
+        get().items.reduce((sum, i) => {
+          try {
+            return sum + lineTotalMinor(i.product.price, i.quantity)
+          } catch {
+            return sum
+          }
+        }, 0),
       subtotal: () => fromMinor(get().subtotalMinor()),
     }),
-    { name: 'cottonix-cart' },
+    {
+      name: 'cottonix-cart',
+      storage: createJSONStorage(() => createSafeStorage()),
+      partialize: (state) => ({ items: state.items }),
+      merge: (persisted, current) => {
+        const incoming = persisted as { items?: unknown } | null
+        return {
+          ...current,
+          items: sanitizeItems(incoming?.items),
+        }
+      },
+    },
   ),
 )

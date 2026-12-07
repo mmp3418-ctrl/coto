@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Outlet, useLocation } from 'react-router-dom'
 import { Navbar } from './Navbar'
 import { Footer } from './Footer'
@@ -7,12 +7,22 @@ import { PageTransition } from './PageTransition'
 export function Layout() {
   const location = useLocation()
   const [transitioning, setTransitioning] = useState(false)
+  const isFirst = useRef(true)
 
   useEffect(() => {
+    if (isFirst.current) {
+      isFirst.current = false
+      window.scrollTo(0, 0)
+      return
+    }
+
     setTransitioning(true)
-    const timer = window.setTimeout(() => setTransitioning(false), 700)
+    const timer = window.setTimeout(() => setTransitioning(false), 650)
     window.scrollTo(0, 0)
-    return () => window.clearTimeout(timer)
+    return () => {
+      window.clearTimeout(timer)
+      setTransitioning(false)
+    }
   }, [location.pathname])
 
   return (

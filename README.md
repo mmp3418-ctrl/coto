@@ -15,9 +15,16 @@ Premium bilingual (AR/EN) storefront for **كوتونيكس**, a luxury tissue m
 ```bash
 npm install
 cp .env.example .env
-# Fill VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY
+# Optional on Vercel: set VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY
+# (publishable defaults are baked in for the Cottonix project)
 npm run dev
 ```
+
+### Vercel
+
+- `base: '/'` and SPA rewrites are configured in `vite.config.ts` / `vercel.json`
+- Direct loads of `/products`, `/cart`, `/about`, `/contact` resolve to the app
+- Set env vars in the Vercel project if you rotate keys; otherwise built-in fallbacks apply
 
 ## Scripts
 
