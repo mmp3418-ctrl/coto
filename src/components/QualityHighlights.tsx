@@ -35,16 +35,16 @@ export function QualityHighlights() {
   const { t } = useLanguage()
 
   return (
-    <section className="border-y border-[var(--border)] bg-[var(--bg-elevated)] py-16 sm:py-20">
+    <section className="overflow-x-hidden border-y border-[var(--border)] bg-[var(--bg-elevated)] py-12 sm:py-16 lg:py-20">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="mb-10 max-w-2xl">
-          <h2 className="font-display text-3xl font-semibold sm:text-4xl">
+        <div className="mb-8 max-w-2xl sm:mb-10">
+          <h2 className="font-display text-2xl font-semibold sm:text-3xl lg:text-4xl">
             <span className="gold-text">{t.quality.title}</span>
           </h2>
-          <p className="mt-2 text-[var(--text-muted)]">{t.quality.subtitle}</p>
+          <p className="mt-2 text-sm text-[var(--text-muted)] sm:text-base">{t.quality.subtitle}</p>
         </div>
 
-        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-4">
           {t.quality.items.map((item, i) => (
             <motion.article
               key={item.title}
@@ -52,16 +52,16 @@ export function QualityHighlights() {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ delay: i * 0.08, duration: 0.45 }}
-              className="luxury-card rounded-2xl p-6"
+              className="luxury-card h-full rounded-2xl p-4 sm:p-6"
             >
               <span className="corner-accent corner-accent-tl opacity-60" aria-hidden="true" />
               <div className="relative z-[1]">
-                <div className="mb-4 inline-flex h-11 w-11 items-center justify-center rounded-xl border border-[rgba(212,175,55,0.4)] bg-[rgba(212,175,55,0.06)] text-[var(--accent)]">
+                <div className="mb-3 inline-flex h-11 w-11 items-center justify-center rounded-xl border border-[rgba(212,175,55,0.4)] bg-[rgba(212,175,55,0.06)] text-[var(--accent)] sm:mb-4">
                   <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
                     {icons[i]}
                   </svg>
                 </div>
-                <h3 className="text-lg font-semibold">{item.title}</h3>
+                <h3 className="line-clamp-1 text-base font-semibold sm:text-lg">{item.title}</h3>
                 <p className="mt-2 text-sm leading-relaxed text-[var(--text-muted)]">{item.desc}</p>
               </div>
             </motion.article>

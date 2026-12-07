@@ -52,7 +52,7 @@ Fallbacks render automatically if hero/logo files or banner images are missing.
 
 ## Routes
 
-- `/` — Home (hero, 4 promo cards, featured products, quality highlights)
+- `/` — Home (editable hero background via `hero_bg_url`, 4 promo cards, featured products, quality highlights)
 - `/products` — Searchable / filterable catalog + detail modal
 - `/cart` — Cart + WhatsApp checkout
 - `/about` — Mission / Vision / Values

@@ -20,6 +20,7 @@ export interface HeroContent {
   title_en: string
   subtitle_ar: string
   subtitle_en: string
+  bg_url: string
 }
 
 interface UseSiteContentResult {
@@ -86,6 +87,7 @@ export function useSiteContent(): UseSiteContentResult {
           title_en: row.hero_title_en ?? '',
           subtitle_ar: row.hero_subtitle_ar ?? '',
           subtitle_en: row.hero_subtitle_en ?? '',
+          bg_url: row.hero_bg_url ?? '',
         })
       } else {
         setAbout(null)

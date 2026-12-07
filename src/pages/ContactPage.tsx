@@ -35,7 +35,7 @@ export function ContactPage() {
       </header>
 
       {loading ? (
-        <div className="grid gap-5 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5">
           {Array.from({ length: 4 }).map((_, i) => (
             <div
               key={i}
@@ -44,7 +44,7 @@ export function ContactPage() {
           ))}
         </div>
       ) : (
-        <div className="grid gap-5 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5">
           <ContactCard title={t.contact.whatsapp}>
             {whatsapp.length === 0 ? (
               <p className="text-sm text-[var(--text-muted)]">—</p>
@@ -143,7 +143,7 @@ export function ContactPage() {
 
 function ContactCard({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <article className="luxury-card rounded-2xl p-6 sm:p-7">
+    <article className="luxury-card h-full rounded-2xl p-4 sm:p-6">
       <span className="corner-accent corner-accent-tl opacity-70" aria-hidden="true" />
       <span className="corner-accent corner-accent-br opacity-70" aria-hidden="true" />
       <div className="relative z-[1]">

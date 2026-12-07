@@ -46,7 +46,7 @@ export function AboutPage() {
       </header>
 
       {loading ? (
-        <div className="grid gap-6 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 sm:gap-6 lg:grid-cols-3">
           {Array.from({ length: 3 }).map((_, i) => (
             <div
               key={i}
@@ -55,7 +55,7 @@ export function AboutPage() {
           ))}
         </div>
       ) : (
-        <div className="grid gap-6 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 sm:gap-6 lg:grid-cols-3">
           {cards.map((card, i) => (
             <motion.article
               key={card.key}
@@ -63,7 +63,7 @@ export function AboutPage() {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ delay: i * 0.1, duration: 0.5 }}
-              className="luxury-card relative min-h-[220px] rounded-2xl p-7"
+              className="luxury-card relative h-full min-h-[200px] rounded-2xl p-4 sm:min-h-[220px] sm:p-6"
             >
               <span className="corner-accent corner-accent-tl" aria-hidden="true" />
               <span className="corner-accent corner-accent-br" aria-hidden="true" />
@@ -71,8 +71,8 @@ export function AboutPage() {
                 <p className="text-xs font-semibold uppercase tracking-[0.22em] text-[var(--accent)]">
                   0{i + 1}
                 </p>
-                <h2 className="mt-3 font-display text-2xl font-semibold">{card.title}</h2>
-                <p className="mt-4 text-sm leading-relaxed text-[var(--text-muted)] whitespace-pre-line">
+                <h2 className="mt-3 font-display text-xl font-semibold sm:text-2xl">{card.title}</h2>
+                <p className="mt-3 text-sm leading-relaxed text-[var(--text-muted)] whitespace-pre-line sm:mt-4">
                   {card.body}
                 </p>
               </div>

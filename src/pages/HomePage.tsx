@@ -23,14 +23,16 @@ export function HomePage() {
       <HeroSection />
       <PromoShowcase />
 
-      <section className="py-16 sm:py-20">
+      <section className="overflow-x-hidden py-12 sm:py-16 lg:py-20">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="mb-10 flex flex-wrap items-end justify-between gap-4">
+          <div className="mb-8 flex flex-wrap items-end justify-between gap-4 sm:mb-10">
             <div>
-              <h2 className="font-display text-3xl font-semibold sm:text-4xl">
+              <h2 className="font-display text-2xl font-semibold sm:text-3xl lg:text-4xl">
                 <span className="gold-text">{t.featured.title}</span>
               </h2>
-              <p className="mt-2 text-[var(--text-muted)]">{t.featured.subtitle}</p>
+              <p className="mt-2 text-sm text-[var(--text-muted)] sm:text-base">
+                {t.featured.subtitle}
+              </p>
             </div>
             <Link
               to="/products"
@@ -41,18 +43,18 @@ export function HomePage() {
           </div>
 
           {loading ? (
-            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3 xl:grid-cols-4">
               {Array.from({ length: 4 }).map((_, i) => (
                 <div
                   key={i}
-                  className="aspect-[3/4] animate-pulse rounded-2xl border border-[var(--border)] bg-[var(--bg-elevated)]"
+                  className="min-h-[320px] animate-pulse rounded-2xl border border-[var(--border)] bg-[var(--bg-elevated)]"
                 />
               ))}
             </div>
           ) : display.length === 0 ? (
             <EmptyCatalog />
           ) : (
-            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3 xl:grid-cols-4">
               {display.map((product) => (
                 <ProductCard key={product.id} product={product} onOpen={setSelected} />
               ))}

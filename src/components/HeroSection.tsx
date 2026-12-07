@@ -1,8 +1,9 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import { useLanguage } from '@/i18n/LanguageContext'
 import { useSiteContent } from '@/hooks/useSiteContent'
+import { resolveMediaUrl } from '@/lib/supabase'
 import { BrandLogo } from './BrandLogo'
 
 const dust = Array.from({ length: 22 }, (_, i) => ({
@@ -13,17 +14,44 @@ const dust = Array.from({ length: 22 }, (_, i) => ({
   size: 2 + (i % 3),
 }))
 
+const LOCAL_HERO_FALLBACK = '/hero-tissues-bg.jpg'
+
+function probeImage(src: string): Promise<boolean> {
+  return new Promise((resolve) => {
+    const img = new Image()
+    img.onload = () => resolve(true)
+    img.onerror = () => resolve(false)
+    img.src = src
+  })
+}
+
 export function HeroSection() {
   const { lang, t } = useLanguage()
   const { hero } = useSiteContent()
-  const [bgReady, setBgReady] = useState(false)
+  const [bgUrl, setBgUrl] = useState<string | null>(null)
+
+  const remoteBg = useMemo(() => resolveMediaUrl(hero?.bg_url), [hero?.bg_url])
 
   useEffect(() => {
-    const img = new Image()
-    img.src = '/hero-tissues-bg.jpg'
-    img.onload = () => setBgReady(true)
-    img.onerror = () => setBgReady(false)
-  }, [])
+    let cancelled = false
+
+    async function resolveBackground() {
+      if (remoteBg && (await probeImage(remoteBg))) {
+        if (!cancelled) setBgUrl(remoteBg)
+        return
+      }
+      if (await probeImage(LOCAL_HERO_FALLBACK)) {
+        if (!cancelled) setBgUrl(LOCAL_HERO_FALLBACK)
+        return
+      }
+      if (!cancelled) setBgUrl(null)
+    }
+
+    void resolveBackground()
+    return () => {
+      cancelled = true
+    }
+  }, [remoteBg])
 
   const badge =
     (lang === 'ar' ? hero?.badge_ar || hero?.badge_en : hero?.badge_en || hero?.badge_ar) ||
@@ -36,12 +64,12 @@ export function HeroSection() {
       : hero?.subtitle_en || hero?.subtitle_ar) || t.hero.subtitle
 
   return (
-    <section className="relative isolate min-h-[88vh] overflow-hidden">
+    <section className="relative isolate min-h-[min(88vh,920px)] overflow-hidden">
       <div className="absolute inset-0 hero-silk-fallback" aria-hidden="true" />
-      {bgReady && (
+      {bgUrl && (
         <div
           className="absolute inset-0 scale-105 bg-cover bg-center bg-no-repeat opacity-90"
-          style={{ backgroundImage: "url('/hero-tissues-bg.jpg')" }}
+          style={{ backgroundImage: `url('${bgUrl}')` }}
           aria-hidden="true"
         />
       )}
@@ -69,40 +97,40 @@ export function HeroSection() {
         />
       ))}
 
-      <div className="relative z-10 mx-auto flex min-h-[88vh] max-w-7xl flex-col justify-center px-4 py-20 sm:px-6 lg:px-8">
+      <div className="relative z-10 mx-auto flex min-h-[min(88vh,920px)] max-w-7xl flex-col justify-center px-4 py-16 sm:px-6 sm:py-20 lg:px-8">
         <motion.div
           initial={{ opacity: 0, y: 28 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
-          className="max-w-2xl space-y-6"
+          className="max-w-2xl space-y-5 sm:space-y-6"
         >
-          <p className="text-xs font-semibold uppercase tracking-[0.28em] text-[var(--accent)]">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.24em] text-[var(--accent)] sm:text-xs sm:tracking-[0.28em]">
             {badge}
           </p>
-          <div className="flex items-center gap-4">
+          <div className="flex items-center gap-3 sm:gap-4">
             <BrandLogo size="lg" withText={false} linkToHome={false} />
-            <h1 className="font-display text-5xl font-bold leading-none sm:text-6xl lg:text-7xl">
+            <h1 className="font-display text-4xl font-bold leading-none sm:text-6xl lg:text-7xl">
               <span className="gold-text">{t.hero.title}</span>
             </h1>
           </div>
           {supporting && (
-            <p className="max-w-xl text-xl font-medium leading-snug text-[var(--text)] sm:text-2xl">
+            <p className="max-w-xl text-lg font-medium leading-snug text-[var(--text)] sm:text-2xl">
               {supporting}
             </p>
           )}
-          <p className="max-w-xl text-base leading-relaxed text-[var(--text-muted)] sm:text-lg">
+          <p className="max-w-xl text-sm leading-relaxed text-[var(--text-muted)] sm:text-lg">
             {subtitle}
           </p>
-          <div className="flex flex-wrap gap-3 pt-2">
+          <div className="flex flex-wrap gap-3 pt-1 sm:pt-2">
             <Link
               to="/products"
-              className="focus-ring inline-flex items-center justify-center rounded-xl bg-gradient-to-r from-[#9E7B1E] via-[#D4AF37] to-[#F3D06B] px-6 py-3 text-sm font-bold text-[#0B0B0C] shadow-[0_12px_32px_rgba(212,175,55,0.28)] transition hover:brightness-105"
+              className="focus-ring inline-flex items-center justify-center rounded-xl bg-gradient-to-r from-[#9E7B1E] via-[#D4AF37] to-[#F3D06B] px-5 py-3 text-sm font-bold text-[#0B0B0C] shadow-[0_12px_32px_rgba(212,175,55,0.28)] transition hover:brightness-105 sm:px-6"
             >
               {t.hero.ctaProducts}
             </Link>
             <Link
               to="/contact"
-              className="focus-ring inline-flex items-center justify-center rounded-xl border border-[rgba(212,175,55,0.45)] bg-[var(--card-glass)] px-6 py-3 text-sm font-semibold text-[var(--text)] backdrop-blur-sm transition hover:gold-glow"
+              className="focus-ring inline-flex items-center justify-center rounded-xl border border-[rgba(212,175,55,0.45)] bg-[var(--card-glass)] px-5 py-3 text-sm font-semibold text-[var(--text)] backdrop-blur-sm transition hover:gold-glow sm:px-6"
             >
               {t.hero.ctaContact}
             </Link>

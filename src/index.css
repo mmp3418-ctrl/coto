@@ -82,6 +82,7 @@ html,
 body,
 #root {
   min-height: 100%;
+  max-width: 100vw;
 }
 
 body {
@@ -91,6 +92,10 @@ body {
   font-family: var(--font-cairo);
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
+  overflow-x: hidden;
+}
+
+#root {
   overflow-x: hidden;
 }
 

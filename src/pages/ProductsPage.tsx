@@ -73,26 +73,26 @@ export function ProductsPage() {
       </div>
 
       {loading ? (
-        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3 xl:grid-cols-4">
           {Array.from({ length: 8 }).map((_, i) => (
             <div
               key={i}
-              className="aspect-[3/4] animate-pulse rounded-2xl border border-[var(--border)] bg-[var(--bg-elevated)]"
+              className="min-h-[320px] animate-pulse rounded-2xl border border-[var(--border)] bg-[var(--bg-elevated)]"
             />
           ))}
         </div>
       ) : error ? (
-        <p className="rounded-2xl border border-[var(--border)] bg-[var(--bg-elevated)] px-6 py-10 text-center text-[var(--danger)]">
+        <p className="rounded-2xl border border-[var(--border)] bg-[var(--bg-elevated)] px-4 py-10 text-center text-[var(--danger)] sm:px-6">
           {t.products.error}
         </p>
       ) : products.length === 0 ? (
         <EmptyCatalog />
       ) : filtered.length === 0 ? (
-        <p className="rounded-2xl border border-dashed border-[var(--border)] px-6 py-16 text-center text-[var(--text-muted)]">
+        <p className="rounded-2xl border border-dashed border-[var(--border)] px-4 py-16 text-center text-[var(--text-muted)] sm:px-6">
           {t.products.noResults}
         </p>
       ) : (
-        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3 xl:grid-cols-4">
           {filtered.map((product) => (
             <ProductCard key={product.id} product={product} onOpen={setSelected} />
           ))}

@@ -79,9 +79,9 @@ export function ProductCard({ product, onOpen }: ProductCardProps) {
           onOpen(product)
         }
       }}
-      className="group luxury-frame focus-ring flex cursor-pointer flex-col overflow-hidden rounded-2xl transition hover:-translate-y-1.5"
+      className="group luxury-frame focus-ring flex h-full min-h-0 cursor-pointer flex-col overflow-hidden rounded-2xl transition hover:-translate-y-1.5"
     >
-      <div className="relative aspect-[4/3] overflow-hidden bg-[var(--bg-muted)]">
+      <div className="relative aspect-[4/3] w-full shrink-0 overflow-hidden bg-[var(--bg-muted)]">
         {image && !imgFailed ? (
           <img
             src={image}
@@ -107,18 +107,24 @@ export function ProductCard({ product, onOpen }: ProductCardProps) {
         <span className="corner-accent corner-accent-tl opacity-70" aria-hidden="true" />
       </div>
 
-      <div className="relative z-[1] flex flex-1 flex-col gap-3 p-4 sm:p-5">
-        {category && (
-          <p className="text-[11px] uppercase tracking-[0.16em] text-[var(--accent)]">{category}</p>
+      <div className="relative z-[1] flex min-h-[148px] flex-1 flex-col gap-2.5 p-4 sm:min-h-[160px] sm:gap-3 sm:p-5">
+        {category ? (
+          <p className="line-clamp-1 text-[11px] uppercase tracking-[0.16em] text-[var(--accent)]">
+            {category}
+          </p>
+        ) : (
+          <span className="h-[14px]" aria-hidden="true" />
         )}
-        <h3 className="text-base font-semibold leading-snug">{name}</h3>
-        <div className="mt-auto flex items-end justify-between gap-3">
-          <div>
+        <h3 className="line-clamp-2 min-h-[2.75rem] text-base font-semibold leading-snug">
+          {name}
+        </h3>
+        <div className="mt-auto flex items-end justify-between gap-3 pt-1">
+          <div className="min-w-0">
             <p className="text-lg font-bold tabular-nums text-[var(--accent-soft)]">
               {formatLyd(product.price, lang)}
             </p>
             {unit && (
-              <p className="text-xs text-[var(--text-muted)]">
+              <p className="line-clamp-1 text-xs text-[var(--text-muted)]">
                 {t.products.unit}: {unit}
               </p>
             )}
@@ -127,7 +133,7 @@ export function ProductCard({ product, onOpen }: ProductCardProps) {
             type="button"
             disabled={out}
             onClick={handleAdd}
-            className="focus-ring rounded-xl border border-[rgba(212,175,55,0.4)] bg-gradient-to-r from-[#9E7B1E] via-[#D4AF37] to-[#F3D06B] px-3 py-2 text-xs font-bold text-[#0B0B0C] transition enabled:hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-40"
+            className="focus-ring shrink-0 rounded-xl border border-[rgba(212,175,55,0.4)] bg-gradient-to-r from-[#9E7B1E] via-[#D4AF37] to-[#F3D06B] px-3 py-2 text-xs font-bold text-[#0B0B0C] transition enabled:hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-40"
           >
             {added ? '✓' : t.products.addToCart}
           </button>
