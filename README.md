@@ -1,0 +1,58 @@
+# كوتونيكس | Cottonix — Luxury Storefront
+
+Premium bilingual (AR/EN) storefront for **كوتونيكس**, a luxury tissue manufacturing brand.
+
+## Stack
+
+- Vite + React + TypeScript
+- Tailwind CSS v4
+- Framer Motion
+- Zustand (cart)
+- Backend data synced from the connected project (`products`, `site_content`, `contact_settings`, `promo_banners`)
+
+## Setup
+
+```bash
+npm install
+cp .env.example .env
+# Fill VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY
+npm run dev
+```
+
+## Scripts
+
+| Command           | Description                |
+| ----------------- | -------------------------- |
+| `npm run dev`     | Local development server   |
+| `npm run build`   | Production build           |
+| `npm run preview` | Preview production build   |
+
+## Public assets (place in `/public`)
+
+| File                   | Purpose                          |
+| ---------------------- | -------------------------------- |
+| `logo.jpeg`            | Brand logo + favicon             |
+| `hero-tissues-bg.jpg`  | Full-bleed home hero background  |
+Promo showcase images are managed from the admin dashboard via `promo_banners` (slots 1–4).
+
+Fallbacks render automatically if hero/logo files or banner images are missing.
+
+## Theme & Language
+
+- Default theme: **Matte Black & Gold**
+- Toggle in navbar to **Light Silk & Gold**
+- Instant AR (RTL) / EN (LTR) switching
+
+## Routes
+
+- `/` — Home (hero, 4 promo cards, featured products, quality highlights)
+- `/products` — Searchable / filterable catalog + detail modal
+- `/cart` — Cart + WhatsApp checkout
+- `/about` — Mission / Vision / Values
+- `/contact` — Dynamic contact details
+
+## Notes
+
+- Empty product catalogs show a refined “قيد التحديث قريباً” state (no mock products).
+- Catalog and content refresh automatically when the admin dashboard updates data.
+- Order WhatsApp number is read from `contact_settings.order_whatsapp_number`.
